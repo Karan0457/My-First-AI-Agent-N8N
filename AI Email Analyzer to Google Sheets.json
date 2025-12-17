@@ -1,0 +1,198 @@
+{
+  "name": "AI Email Analyzer to Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5276a747-95d6-463a-a2f6-cdefa3f0c877",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "XP1BqcLDNm4EWSLt",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cedad8ec-61c1-406c-b1c6-92a49989cadd",
+              "name": "company_name",
+              "value": "={{ $json.From.replace(/^=/,'').trim() }}\n",
+              "type": "string"
+            },
+            {
+              "id": "83e9d78b-ed5d-494b-8683-6f11973de325",
+              "name": "=purpose_of_email",
+              "value": "={{ $json.snippet.trim() }}\n",
+              "type": "string"
+            },
+            {
+              "id": "cfed57bd-8c48-4463-b077-7e269754dcfb",
+              "name": "contact_number",
+              "value": "=={{$json.snippet.match(/\\+?\\d[\\d\\s-]{8,}/)?.[0] || \"\"}}\n",
+              "type": "string"
+            },
+            {
+              "id": "8d747677-f125-4cb4-8683-0e5743c4f071",
+              "name": "email_datetime",
+              "value": "={{ new Date(Number($json.internalDate)).toISOString() }}\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        336,
+        0
+      ],
+      "id": "02f0d934-b1b6-419c-aeac-dc75bddadb54",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1sT6bvZAFXqyzKYTdlOF-vSYJ9YJq3XZNZ_qlmR1mmTo",
+          "mode": "list",
+          "cachedResultName": "email data 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1sT6bvZAFXqyzKYTdlOF-vSYJ9YJq3XZNZ_qlmR1mmTo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1sT6bvZAFXqyzKYTdlOF-vSYJ9YJq3XZNZ_qlmR1mmTo/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {
+            "email_datetime": "={{ $json.From.replace(/^=/,'').trim() }}\n"
+          },
+          "matchingColumns": [
+            "email_datetime"
+          ],
+          "schema": [
+            {
+              "id": "company_name",
+              "displayName": "company_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "purpose_of_email",
+              "displayName": "purpose_of_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "contact_number",
+              "displayName": "contact_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email_datetime",
+              "displayName": "email_datetime",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        576,
+        0
+      ],
+      "id": "607e9701-be2b-4b65-9f04-9d25525e632d",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "oqImnOLhAJL3rK1D",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "5d26151f-f4f0-4d5e-b5bc-1838202e5933",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "40a16a6035d0dc3dfd3483b852b8788c49d09e4cd1e7ec12ad1191c988491e95"
+  },
+  "id": "jWfYKEMETNRnjA0l",
+  "tags": []
+}
